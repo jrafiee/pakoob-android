@@ -1,0 +1,764 @@
+/**
+ * Route profile analysis.
+ *
+ * JavaScript equivalent of profiles.py
+ */
+
+/**
+ * Actual elevation profile.
+ *
+ * Returns:
+ * {
+ *     distance_km: [...],
+ *     elevation_m: [...]
+ * }
+ */
+function getElevationProfile(route) {
+    const { distance, elevation } = extractRouteProfile(route);
+
+    return {
+        distance_km: distance.map(d => d / 1000),
+        elevation_m: elevation
+    };
+}
+
+
+/**
+ * Elevation gain relative to starting elevation.
+ */
+function getElevationGainProfile(
+    route,
+    baseProfile = getElevationProfile(route)
+) {
+    const elevation = baseProfile.elevation_m;
+    const startingElevation = elevation[0];
+
+    return {
+        distance_km: baseProfile.distance_km,
+        elevation_gain_m: elevation.map(
+            e => e - startingElevation
+        )
+    };
+}
+
+
+function calculateRouteMetrics(route) {
+    const { distance, elevation } =
+        extractRouteProfile(route);
+
+    // Single pass: ascent, descent, sum, min and max
+    let totalAscent = 0;
+    let totalDescent = 0;
+    let sum = elevation[0];
+    let minimumElevation = elevation[0];
+    let maximumElevation = elevation[0];
+
+    for (let i = 1; i < elevation.length; i++) {
+        const value = elevation[i];
+        const diff = value - elevation[i - 1];
+
+        if (diff > 0) {
+            totalAscent += diff;
+        } else if (diff < 0) {
+            totalDescent -= diff;
+        }
+
+        sum += value;
+
+        if (value < minimumElevation) {
+            minimumElevation = value;
+        }
+
+        if (value > maximumElevation) {
+            maximumElevation = value;
+        }
+    }
+
+    return {
+        "Distance (km)":
+            distance[distance.length - 1] / 1000,
+
+        "Start Elevation (m)":
+            elevation[0],
+
+        "Minimum Elevation (m)":
+            minimumElevation,
+
+        "Maximum Elevation (m)":
+            maximumElevation,
+
+        "Maximum Elevation Gain (m)":
+            maximumElevation - minimumElevation,
+
+        "Mean Elevation (m)":
+            sum / elevation.length,
+
+        "Total Ascent (m)":
+            totalAscent,
+
+        "Total Descent (m)":
+            totalDescent
+    };
+}
+
+function calculateAscentDistance3D(route) {
+    const points = route.points;
+
+    if (!points || points.length < 2) {
+        return 0;
+    }
+
+    const summitIndex = getSummitIndexOfPoints(points);
+
+    // Sum 3D distance from start to summit
+    let ascentDistance3D = 0;
+
+    for (let i = 0; i < summitIndex; i++) {
+        const d = distance3D(points[i], points[i + 1]);
+
+        if (d !== null) {
+            ascentDistance3D += d;
+        }
+    }
+
+    return ascentDistance3D / 1000;
+}
+
+
+
+function hasValidTime(point) {
+    return Number.isFinite(point.time);
+}
+
+
+function calculateRouteTimes(route) {
+    const points = route.points;
+
+    const empty = {
+        ascentTimeHours: null,
+        totalTimeHours: null
+    };
+
+    if (!points || points.length < 2) {
+        return empty;
+    }
+
+    const startPoint = points[0];
+    const endPoint = points[points.length - 1];
+    const summitPoint = points[getSummitIndexOfPoints(points)];
+
+    if (
+        !hasValidTime(startPoint) ||
+        !hasValidTime(endPoint) ||
+        !hasValidTime(summitPoint)
+    ) {
+        return empty;
+    }
+
+    const ascentTimeMs =
+        summitPoint.time - startPoint.time;
+
+    const totalTimeMs =
+        endPoint.time - startPoint.time;
+
+    if (ascentTimeMs < 0 || totalTimeMs < 0) {
+        return empty;
+    }
+
+    return {
+        ascentTimeHours: ascentTimeMs / (1000 * 60 * 60),
+        totalTimeHours: totalTimeMs / (1000 * 60 * 60)
+    };
+}
+
+const SLOPE_BINS = [
+    ["Descent (<0%)", -Infinity, 0],
+    ["Very Easy (0–5%)", 0, 5],
+    ["Easy (5–10%)", 5, 10],
+    ["Moderate (10–15%)", 10, 15],
+    ["Steep (15–20%)", 15, 20],
+    ["Very Steep (20–25%)", 20, 25],
+    ["Extreme (>25%)", 25, Infinity]
+];
+
+
+function calculateSlopeDistribution(
+    route,
+    resampleDistance = 20,
+    smoothingWindow = 2
+) {
+    const { distance, elevation } =
+        extractRouteProfile(route);
+
+    if (distance.length < 2) {
+        throw new Error(
+            "Not enough route data for slope calculation."
+        );
+    }
+
+    // Resampling (fixed step) + linear interpolation
+    const lastDistance = distance[distance.length - 1];
+
+    const newDistance = [];
+
+    for (let d = 0; d < lastDistance; d += resampleDistance) {
+        newDistance.push(d);
+    }
+
+    if (
+        newDistance.length === 0 ||
+        newDistance[newDistance.length - 1] < lastDistance
+    ) {
+        newDistance.push(lastDistance);
+    }
+
+    const newElevation = interpolate(
+        newDistance,
+        distance,
+        elevation
+    );
+
+    // Smoothing (moving average)
+    if (smoothingWindow < 1) {
+        throw new Error(
+            "smoothing_window must be greater than zero."
+        );
+    }
+
+    if (smoothingWindow % 2 === 0) {
+        smoothingWindow += 1;
+    }
+
+    const smoothElevation =
+        newElevation.length >= smoothingWindow
+            ? movingAverage(newElevation, smoothingWindow)
+            : newElevation;
+
+    // One pass over the segments: categories, uphill distance,
+    // ascent / descent, weighted grade, min / max grade
+    const binDistance = SLOPE_BINS.map(() => 0);
+
+    let totalDistance = 0;
+    let uphillDistance = 0;
+    let totalAscent = 0;
+    let totalDescent = 0;
+    let weightedSum = 0;
+    let maxGrade = -Infinity;
+    let minGrade = Infinity;
+
+    for (let i = 1; i < smoothElevation.length; i++) {
+        const deltaElevation =
+            smoothElevation[i] - smoothElevation[i - 1];
+
+        const deltaDistance =
+            newDistance[i] - newDistance[i - 1];
+
+        const grade = (deltaElevation / deltaDistance) * 100;
+
+        totalDistance += deltaDistance;
+
+        for (let b = 0; b < SLOPE_BINS.length; b++) {
+            if (
+                grade >= SLOPE_BINS[b][1] &&
+                grade < SLOPE_BINS[b][2]
+            ) {
+                binDistance[b] += deltaDistance;
+                break;
+            }
+        }
+
+        if (grade > 0) {
+            uphillDistance += deltaDistance;
+            weightedSum += grade * deltaDistance;
+        }
+
+        if (deltaElevation > 0) {
+            totalAscent += deltaElevation;
+        } else if (deltaElevation < 0) {
+            totalDescent -= deltaElevation;
+        }
+
+        if (grade > maxGrade) {
+            maxGrade = grade;
+        }
+
+        if (grade < minGrade) {
+            minGrade = grade;
+        }
+    }
+
+    const result = {};
+
+    SLOPE_BINS.forEach(([category], b) => {
+        result[`${category} - km`] =
+            binDistance[b] / 1000;
+
+        result[`${category} - %`] =
+            (binDistance[b] / totalDistance) * 100;
+    });
+
+    result["Uphill Distance (km)"] =
+        uphillDistance / 1000;
+
+    result["Total Ascent (m)"] =
+        totalAscent;
+
+    result["Total Descent (m)"] =
+        totalDescent;
+
+    result["Average Uphill Grade (%)"] =
+        uphillDistance > 0
+            ? weightedSum / uphillDistance
+            : 0;
+
+    result["Maximum Grade (%)"] =
+        maxGrade;
+
+    result["Minimum Grade (%)"] =
+        minGrade;
+
+    result["Total Distance (km)"] =
+        totalDistance / 1000;
+
+    return result;
+}
+
+
+function interpolate(
+    xValues,
+    x,
+    y
+) {
+    const result = [];
+
+    let j = 0;
+
+    for (const targetX of xValues) {
+        while (
+            j < x.length - 2 &&
+            x[j + 1] < targetX
+        ) {
+            j++;
+        }
+
+        if (targetX <= x[0]) {
+            result.push(y[0]);
+            continue;
+        }
+
+        if (targetX >= x[x.length - 1]) {
+            result.push(y[y.length - 1]);
+            continue;
+        }
+
+        const x0 = x[j];
+        const x1 = x[j + 1];
+
+        const y0 = y[j];
+        const y1 = y[j + 1];
+
+        const ratio =
+            (targetX - x0) /
+            (x1 - x0);
+
+        result.push(
+            y0 + ratio * (y1 - y0)
+        );
+    }
+
+    return result;
+}
+
+
+/*
+ * Centered moving average. The first / last `half` values are kept as
+ * they are (no convolution edge effect). Same arithmetic as the old
+ * convolveSame + edge fix, so the numbers do not change.
+ */
+function movingAverage(values, windowSize) {
+    const half = Math.floor(windowSize / 2);
+    const weight = 1 / windowSize;
+    const result = values.slice();
+
+    for (let i = half; i < values.length - half; i++) {
+        let sum = 0;
+
+        for (let j = -half; j <= half; j++) {
+            sum += values[i + j] * weight;
+        }
+
+        result[i] = sum;
+    }
+
+    return result;
+}
+
+
+
+const DISTANCE_THRESHOLDS = [
+    [0, 0],
+    [5, 20],
+    [10, 40],
+    [15, 60],
+    [20, 80],
+    [25, 100]
+];
+
+const ASCENT_THRESHOLDS = [
+    [0, 0],
+    [500, 20],
+    [1000, 40],
+    [1500, 60],
+    [2000, 80],
+    [2500, 100]
+];
+
+const MAX_ALTITUDE_THRESHOLDS = [
+    [1500, 0],
+    [2000, 20],
+    [2500, 40],
+    [3000, 60],
+    [3500, 80],
+    [4000, 100]
+];
+
+const MEAN_ALTITUDE_THRESHOLDS = [
+    [1000, 0],
+    [1500, 20],
+    [2000, 40],
+    [2500, 60],
+    [3000, 80],
+    [3500, 100]
+];
+
+const DESCENT_THRESHOLDS = [
+    [0, 0],
+    [500, 20],
+    [1000, 40],
+    [1500, 60],
+    [2000, 80],
+    [2500, 100]
+];
+
+
+const SLOPE_WEIGHTS = {
+    "Very Easy (0–5%)": 0.00,
+    "Easy (5–10%)": 0.10,
+    "Moderate (10–15%)": 0.25,
+    "Steep (15–20%)": 0.40,
+    "Very Steep (20–25%)": 0.60,
+    "Extreme (>25%)": 1.00
+};
+
+
+/**
+ * Convert a numeric value to a score between 0 and 100
+ * using linear interpolation between thresholds.
+ */
+function scoreByThresholds(value, thresholds) {
+    if (!Number.isFinite(value)) {
+        return NaN;
+    }
+
+    if (thresholds.length < 2) {
+        throw new Error(
+            "At least two thresholds are required."
+        );
+    }
+
+    const sortedThresholds = [...thresholds].sort(
+        (a, b) => a[0] - b[0]
+    );
+
+    // Below minimum
+    if (value <= sortedThresholds[0][0]) {
+        return sortedThresholds[0][1];
+    }
+
+    // Above maximum
+    if (
+        value >=
+        sortedThresholds[sortedThresholds.length - 1][0]
+    ) {
+        return sortedThresholds[
+            sortedThresholds.length - 1
+        ][1];
+    }
+
+    // Linear interpolation
+    for (
+        let i = 0;
+        i < sortedThresholds.length - 1;
+        i++
+    ) {
+        const [x1, y1] =
+            sortedThresholds[i];
+
+        const [x2, y2] =
+            sortedThresholds[i + 1];
+
+        if (
+            x1 <= value &&
+            value <= x2
+        ) {
+            if (x2 === x1) {
+                return y1;
+            }
+
+            const score =
+                y1 +
+                (
+                    (value - x1) /
+                    (x2 - x1)
+                ) *
+                (y2 - y1);
+
+            return Math.max(
+                0,
+                Math.min(100, score)
+            );
+        }
+    }
+
+    return NaN;
+}
+
+
+/**
+ * Calculate route difficulty.
+ *
+ * JavaScript equivalent of difficulty.py
+ */
+function calculateDifficulty(metrics) {
+    const result = {
+        ...metrics
+    };
+
+    // ========================================================
+    // 1. Distance Score
+    // ========================================================
+
+    result["Distance Score"] =
+        scoreByThresholds(
+            result["Distance (km)"],
+            DISTANCE_THRESHOLDS
+        );
+
+    // ========================================================
+    // 2. Ascent Score
+    // ========================================================
+
+    result["Ascent Score"] =
+        scoreByThresholds(
+            result["Total Ascent (m)"],
+            ASCENT_THRESHOLDS
+        );
+
+    // ========================================================
+    // 3. Climb Load
+    // ========================================================
+
+    result["Climb Load"] =
+        Math.sqrt(
+            result["Distance Score"] *
+            result["Ascent Score"]
+        );
+
+    // ========================================================
+    // 4. Slope Load
+    // ========================================================
+
+    result["Slope Load"] = 0;
+
+    for (
+        const [column, weight]
+        of Object.entries(SLOPE_WEIGHTS)
+    ) {
+        const kmColumn =
+            `${column} - km`;
+
+        if (!(kmColumn in result)) {
+            throw new Error(
+                `Missing slope column: ${kmColumn}`
+            );
+        }
+
+        result["Slope Load"] +=
+            result[kmColumn] * weight;
+    }
+
+    // ========================================================
+    // 5. Slope Difficulty
+    // ========================================================
+
+    if (
+        result["Uphill Distance (km)"] > 0
+    ) {
+        result["Slope Difficulty"] =
+            (
+                result["Slope Load"] /
+                result["Uphill Distance (km)"]
+            ) * 100;
+    } else {
+        result["Slope Difficulty"] = 0;
+    }
+
+    // ========================================================
+    // 6. Slope Factor
+    // ========================================================
+
+    result["Slope Factor"] =
+        1 +
+        result["Slope Difficulty"] / 200;
+
+// ========================================================
+// 7. Estimated ascent time - Adjusted Naismith
+// ========================================================
+//
+// Base Naismith:
+//   5 km distance  = 1 hour
+//   600 m ascent   = 1 hour
+//
+// Distance:
+//   Ascent Distance 3D
+//
+// Elevation:
+//   Total Ascent
+//
+// Slope adjustment:
+//   Multiply base time by Slope Factor
+//
+
+const naismithTime =
+    (
+        result["Ascent Distance 3D (km)"] / 5
+    )
+    +
+    (
+        result["Total Ascent (m)"] / 600
+    );
+
+result["Estimated Ascent Time (h)"] =
+    naismithTime *
+    result["Slope Factor"];
+    // ========================================================
+    // 8. Maximum altitude score
+    // ========================================================
+
+    result["Max Altitude Score"] =
+        scoreByThresholds(
+            result["Maximum Elevation (m)"],
+            MAX_ALTITUDE_THRESHOLDS
+        );
+
+    // ========================================================
+    // 9. Mean altitude score
+    // ========================================================
+
+    result["Mean Altitude Score"] =
+        scoreByThresholds(
+            result["Mean Elevation (m)"],
+            MEAN_ALTITUDE_THRESHOLDS
+        );
+
+    // ========================================================
+    // 10. Altitude Score
+    // ========================================================
+
+    result["Altitude Score"] =
+        0.60 *
+        result["Max Altitude Score"]
+
+        +
+
+        0.40 *
+        result["Mean Altitude Score"];
+
+    // ========================================================
+    // 11. Descent Score
+    // ========================================================
+
+    result["Descent Score"] =
+        scoreByThresholds(
+            result["Total Descent (m)"],
+            DESCENT_THRESHOLDS
+        );
+
+    // ========================================================
+    // 12. Final Difficulty Score
+    // ========================================================
+
+    result["Difficulty Score"] =
+        0.40 *
+        result["Climb Load"]
+
+        +
+
+        0.35 *
+        result["Slope Difficulty"]
+
+        +
+
+        0.15 *
+        result["Altitude Score"]
+
+        +
+
+        0.10 *
+        result["Descent Score"];
+
+    return result;
+}
+function analyzeRoute(route, routeName = null) {
+    // 1. General metrics, 3D ascent distance, recorded times
+    const routeMetrics = calculateRouteMetrics(route);
+    const ascentDistance3D = calculateAscentDistance3D(route);
+    const routeTimes = calculateRouteTimes(route);
+
+    // 2. Slope analysis
+    const slopeMetrics = calculateSlopeDistribution(route, 20, 5);
+
+    // 3. Combine metrics
+    const slopeMetricsForMerge = {
+        ...slopeMetrics
+    };
+
+    delete slopeMetricsForMerge["Total Ascent (m)"];
+    delete slopeMetricsForMerge["Total Descent (m)"];
+
+    const combinedMetrics = {
+        ...routeMetrics,
+        ...slopeMetricsForMerge,
+
+        "Ascent Distance 3D (km)":
+            ascentDistance3D,
+
+        "Ascent Time (h)":
+            routeTimes.ascentTimeHours,
+
+        "Total Time (h)":
+            routeTimes.totalTimeHours
+    };
+
+    if (routeName !== null) {
+        combinedMetrics.route = routeName;
+    }
+
+    // 4. Difficulty
+    const difficulty = calculateDifficulty(combinedMetrics);
+
+    // 5. Elevation profiles (the distance array is shared)
+    const elevationProfile = getElevationProfile(route);
+
+    return {
+        route: routeName,
+        metrics: combinedMetrics,
+        difficulty: difficulty,
+        profiles: {
+            elevation: elevationProfile,
+            elevation_gain:
+                getElevationGainProfile(route, elevationProfile)
+        },
+        slope: slopeMetrics
+    };
+}

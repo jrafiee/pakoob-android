@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-qjpZeJyyfpucHu-XRS47J.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+
+<title>پاکوب | تحلیل و مقایسه مسیرهای کوهستانی</title>
+
+<meta name="description" content="پاکوب: مسیرهای صعود و پیمایش را از نظر مسافت، ارتفاع، شیب و سرعت تحلیل و مقایسه کنید. بارگذاری فایل GPX، پروفایل ارتفاعی، امتیاز سختی، زمان تخمینی صعود، نقشه دوبعدی و سه‌بعدی و هواشناسی قله.">
+<link rel="canonical" href="https://YOUR-DOMAIN.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="پاکوب">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="پاکوب | تحلیل و مقایسه مسیرهای کوهستانی">
+<meta property="og:description" content="مسیرهای صعود و پیمایش را از نظر مسافت، ارتفاع، شیب و سختی تحلیل و مقایسه کنید؛ با نقشه دوبعدی و سه‌بعدی و هواشناسی قله.">
+<meta property="og:url" content="https://YOUR-DOMAIN.com/">
+<meta property="og:image" content="https://YOUR-DOMAIN.com/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="پاکوب، تحلیل مسیرهای کوهستانی">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="پاکوب | تحلیل و مقایسه مسیرهای کوهستانی">
+<meta name="twitter:description" content="مسیرهای صعود و پیمایش را از نظر مسافت، ارتفاع، شیب و سختی تحلیل و مقایسه کنید؛ با نقشه دوبعدی و سه‌بعدی و هواشناسی قله.">
+<meta name="twitter:image" content="https://YOUR-DOMAIN.com/images/og-image.jpg">
+<meta name="theme-color" content="#0b2230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+
+<!-- Font: Vazirmatn (self-hosted, see css/fonts.css and download-vendor.sh) -->
+<link rel="preload" href="fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
+
+<!-- Plotly and Leaflet are self-hosted (vendor/, run download-vendor.sh once).
+     If a file is missing, app.js (scripts) and the onerror below (Leaflet CSS) fall back to the CDN. -->
+<script defer src="vendor/plotly/plotly-basic-2.35.2.min.js"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
+<script defer src="vendor/leaflet/leaflet.js"></script>
+
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/toolbar.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/weather.css">
+<link rel="stylesheet" href="css/offline.css">
+<link rel="stylesheet" href="css/edit.css">
+</head>
+
+<body data-section="home">
+
+<a class="skip-link" href="#main-content">پرش به محتوا</a>
+
+<!-- SVG icon sprite (stroke icons, 24x24) -->
+<svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="logo-mark" viewBox="0 0 64 64"><defs><clipPath id="logo-clip"><polygon points="5,51 19,29 26,38 38,11 59,51"/></clipPath></defs><g clip-path="url(#logo-clip)" fill="none" stroke="#2fd9ae" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5,62 19,40 26,49 38,22 59,62"/><polyline points="26,60 38,33 59,73" opacity=".55"/></g><polyline points="5,51 19,29 26,38 38,11 59,51" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="11" r="3" fill="#f2a03d"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-profile" viewBox="0 0 24 24"><path d="M3 20 9 9l4 6 3-4 5 9z"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.3 16a9 9 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1"/></symbol>
+    <symbol id="i-cloud-sun" viewBox="0 0 24 24"><path d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M20 12h2M17.7 6.3l1.4-1.4"/><path d="M15.9 12a4 4 0 0 0-7.8 1A4.5 4.5 0 0 0 8.5 22H17a4 4 0 0 0 .9-7.9"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M1.5 12H4M20 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-slope" viewBox="0 0 24 24"><path d="M3 20h18L9 6z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+</svg>
+
+<!-- Top Bar -->
+<header class="app-topbar">
+    <a class="brand-zone brand-link" href="#/home" data-goto="home" aria-label="پاکوب، بازگشت به صفحهٔ خانه">
+        <span class="brand-mark" aria-hidden="true">
+            <svg class="logo-mark" viewBox="0 0 64 64"><use href="#logo-mark"/></svg>
+        </span>
+        <span class="brand-text">
+            <strong class="brand-title">پاکوب</strong>
+            <span class="brand-latin" dir="ltr">PAKOOB</span>
+        </span>
+    </a>
+
+    <!-- Desktop Navigation Tabs -->
+    <nav class="desktop-nav-tabs" aria-label="بخش‌های اصلی برنامه">
+        <button type="button" class="desktop-nav-item active" data-target="home" aria-current="page"><span>خانه</span></button>
+        <button type="button" class="desktop-nav-item" data-target="analysis"><span>تحلیل و مقایسه مسیرها</span></button>
+        <button type="button" class="desktop-nav-item" data-target="map"><span>نقشه مسیرها</span></button>
+        <button type="button" class="desktop-nav-item" data-target="weather"><span>هواشناسی قله</span></button>
+        <button type="button" class="desktop-nav-item" data-target="navigation"><span>ناوبری</span></button>
+        <button type="button" class="desktop-nav-item" data-target="edit"><span>ویرایش مسیر</span></button>
+        <button type="button" class="desktop-nav-item" data-target="guide"><span>راهنما و درباره ما</span></button>
+    </nav>
+
+    <div class="topbar-actions">
+        <button type="button" class="workspace-trigger-btn workspace-trigger" aria-label="مدیریت مسیرها">
+            <svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>
+            <span class="route-btn-text">انتخاب مسیر</span>
+            <span class="route-count-badge badge-zero">۰</span>
+        </button>
+
+        <div class="header-install-slot"></div>
+
+        <button type="button" class="icon-btn theme-toggle" onclick="toggleTheme()" aria-label="تغییر به حالت تاریک" title="حالت تاریک">
+            <svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+    </div>
+</header>
+
+<div class="workspace-overlay" id="workspace-overlay" aria-hidden="true"></div>
+
+<!-- =====================================================
+     SECTION 0: خانه (landing)
+     ===================================================== -->
+<section id="section-home" class="app-section home-section active-section" aria-labelledby="home-heading">
+
+    <div class="home-hero">
+        <div class="home-hero-bg" aria-hidden="true">
+            <img data-src="images/header.jpg" alt="" decoding="async" onerror="this.parentNode.style.display='none'">
+        </div>
+
+        <div class="home-container home-hero-grid">
+
+            <div class="hero-copy">
+                <span class="hero-eyebrow">
+                    <svg class="hero-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#logo-mark"/></svg>
+                    پاکوب
+                </span>
+                <h1 id="home-heading" class="hero-title">تحلیل مسیرهای کوهستانی</h1>
+                <p class="hero-lead">نقشه، ارتفاع، سختی مسیر و هواشناسی قله؛ همه در یک‌جا. فایل GPX خود را بارگذاری کنید یا از مسیرهای آمادهٔ قله‌های ایران شروع کنید.</p>
+
+                <ul class="hero-features">
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><span>نقشهٔ دوبعدی<br>و سه‌بعدی</span></li>
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-profile"/></svg><span>پروفایل ارتفاعی<br>و مقایسهٔ مسیرها</span></li>
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg><span>برآورد سختی<br>و زمان صعود</span></li>
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-cloud-sun"/></svg><span>هواشناسی<br>قله</span></li>
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg><span>ناوبری زنده<br>روی مسیر</span></li>
+                </ul>
+
+                <div class="hero-cta">
+                    <button type="button" class="btn-primary" data-goto="analysis" data-open-routes>
+                        <span>شروع کنید</span>
+                        <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                    </button>
+                    <button type="button" class="btn-ghost" data-goto="guide">
+                        <svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>
+                        <span>راهنمای استفاده</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+                <svg class="hero-contours" viewBox="0 0 520 460" fill="none" stroke="#2fd9ae" stroke-width="1.2" preserveAspectRatio="xMidYMid slice">
+                    <path opacity=".55" d="M40 330c40-60 110-70 160-40s90 20 130-30 110-70 160-20"/>
+                    <path opacity=".45" d="M20 370c60-70 140-90 200-50s110 30 160-30 100-70 140-30"/>
+                    <path opacity=".35" d="M0 410c80-80 170-110 240-60s120 40 180-20 80-60 100-40"/>
+                    <path opacity=".25" d="M-20 450c100-90 200-130 280-70s130 50 200-10 60-50 60-40"/>
+                    <path opacity=".5" d="M70 290c30-40 80-50 120-30s70 10 100-30 80-50 120-10"/>
+                </svg>
+
+                <!-- Elevation-profile comparison sketch (faded at both sides) -->
+                <svg class="hero-profiles" viewBox="0 0 600 300" fill="none" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="hp-fade" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                            <stop offset=".22" stop-color="#fff" stop-opacity="1"/>
+                            <stop offset=".78" stop-color="#fff" stop-opacity="1"/>
+                            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                        </linearGradient>
+                        <mask id="hp-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="300">
+                            <rect width="600" height="300" fill="url(#hp-fade)"/>
+                        </mask>
+                        <linearGradient id="hp-fill-a" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#2fd9ae" stop-opacity=".30"/>
+                            <stop offset="1" stop-color="#2fd9ae" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="hp-fill-b" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#f2a03d" stop-opacity=".18"/>
+                            <stop offset="1" stop-color="#f2a03d" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <g mask="url(#hp-mask)" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M0 250 70 232 140 238 220 188 290 132 340 70 380 96 450 150 520 168 600 192V300H0z" fill="url(#hp-fill-a)" stroke="none"/>
+                        <path d="M0 262 80 240 170 226 250 196 330 160 410 112 460 84 520 128 600 150V300H0z" fill="url(#hp-fill-b)" stroke="none"/>
+                        <path d="M0 250 70 232 140 238 220 188 290 132 340 70 380 96 450 150 520 168 600 192" stroke="#2fd9ae" stroke-width="2.4"/>
+                        <path d="M0 262 80 240 170 226 250 196 330 160 410 112 460 84 520 128 600 150" stroke="#f2a03d" stroke-width="2.2"/>
+                        <path d="M0 276 90 262 190 252 270 226 350 206 430 170 500 150 560 160 600 172" stroke="#8cc8ff" stroke-width="1.8" opacity=".85"/>
+                        <path d="M0 288 110 280 220 270 320 246 420 222 520 196 600 188" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="2 7" opacity=".55"/>
+                        <path d="m340 62 8 14h-16z" fill="#2fd9ae" stroke="none"/>
+                        <path d="m460 76 8 14h-16z" fill="#f2a03d" stroke="none"/>
+                        <path d="M340 80V230M460 92V230" stroke="#ffffff" stroke-width="1" stroke-dasharray="2 6" opacity=".22"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Why Pakoob -->
+    <div class="home-block">
+        <div class="home-container">
+            <header class="home-heading">
+                <h2>چرا پاکوب؟</h2>
+                <p>ابزاری ساده و کاربردی برای کوهنوردان، طبیعت‌گردان و همهٔ علاقه‌مندان به کوهستان</p>
+            </header>
+
+            <div class="why-grid">
+                <button type="button" class="why-card" data-goto="map">
+                    <span class="why-icon"><svg class="ico"><use href="#i-layers"/></svg></span>
+                    <h3>نقشهٔ دوبعدی و سه‌بعدی</h3>
+                    <p>مسیر را با رنگ‌بندی سرعت، خطوط توپوگرافی و زمین سه‌بعدی ببینید و با GPS خود ناوبری کنید.</p>
+                </button>
+                <button type="button" class="why-card" data-goto="analysis">
+                    <span class="why-icon"><svg class="ico"><use href="#i-profile"/></svg></span>
+                    <h3>پروفایل ارتفاعی و مقایسه</h3>
+                    <p>چند مسیر را با هم‌ترازی از شروع یا قله مقایسه کنید و الگوی شیب را بشناسید.</p>
+                </button>
+                <button type="button" class="why-card" data-goto="analysis">
+                    <span class="why-icon"><svg class="ico"><use href="#i-gauge"/></svg></span>
+                    <h3>سختی و زمان صعود</h3>
+                    <p>امتیاز سختی جامع و زمان تخمینی نای‌اسمیت اصلاح‌شده، کنار زمان واقعی ثبت‌شده.</p>
+                </button>
+                <button type="button" class="why-card" data-goto="weather">
+                    <span class="why-icon"><svg class="ico"><use href="#i-cloud-sun"/></svg></span>
+                    <h3>هواشناسی نقطه‌ای قله</h3>
+                    <p>پیش‌بینی ۷ روزه و ساعتی بالاترین نقطهٔ مسیر با چند مدل معتبر جهانی.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick start -->
+    <div class="home-block home-block-alt">
+        <div class="home-container">
+            <header class="home-heading">
+                <h2>شروع سریع با قله‌های معروف</h2>
+                <p>یک مسیر را انتخاب کنید تا همین حالا تحلیل شود</p>
+            </header>
+            <div class="quick-routes" id="quick-routes"></div>
+        </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="home-block">
+        <div class="home-container">
+            <header class="home-heading">
+                <h2>چطور کار می‌کند؟</h2>
+                <p>سه قدم تا یک تحلیل کامل</p>
+            </header>
+            <ol class="steps-grid">
+                <li><span class="step-num">۱</span><h3>مسیر را اضافه کنید</h3><p>فایل GPX ساعت، گارمین، Wikiloc یا Strava را بارگذاری کنید یا از مسیرهای پیش‌فرض استفاده کنید.</p></li>
+                <li><span class="step-num">۲</span><h3>مسیرها را مقایسه کنید</h3><p>نمودارهای ارتفاع، شیب، سختی و زمان صعود برای همهٔ مسیرها کنار هم نمایش داده می‌شود.</p></li>
+                <li><span class="step-num">۳</span><h3>برنامه‌ریزی کنید</h3><p>نقشه و هوای قله را ببینید و با ناوبری زنده روی مسیر بمانید.</p></li>
+            </ol>
+
+            <div class="privacy-band">
+                <span class="privacy-icon"><svg class="ico"><use href="#i-shield"/></svg></span>
+                <div class="privacy-text">
+                    <strong>پردازش محلی فایل‌ها</strong>
+                    <p>فایل‌های GPX شما فقط در مرورگر پردازش می‌شوند و ارسال نمی‌شوند. سایت از آمار بازدید ناشناس (Plausible) استفاده می‌کند. برای هواشناسی، مختصات قله به Open-Meteo و برای نقشه، درخواست کاشی‌ها به سرورهای نقشه فرستاده می‌شود.</p>
+                </div>
+                <button type="button" class="btn-primary" data-goto="analysis" data-open-routes>
+                    <span>شروع تحلیل</span>
+                    <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="home-footer">
+        <div class="home-container home-footer-row">
+            <span class="home-footer-brand">پاکوب · تحلیل و مقایسه مسیرهای کوهستانی</span>
+            <span class="home-footer-links">
+                <a href="mailto:j_rafiee@yahoo.com" dir="ltr"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>j_rafiee@yahoo.com</a>
+                <a href="https://t.me/javadrafie" target="_blank" rel="noopener noreferrer" dir="ltr"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>@javadrafie</a>
+            </span>
+        </div>
+    </footer>
+</section>
+
+<div class="app-layout">
+    <main class="main-content" id="main-content">
+        <!-- SECTION 1: راهنما -->
+        <section id="section-guide" class="app-section" aria-labelledby="guide-heading">
+            <div class="section-header-row">
+                <div class="section-title-group">
+                    <span class="section-icon"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>
+                    <div>
+                        <h2 id="guide-heading" class="section-title">راهنمای استفاده و معرفی پاکوب</h2>
+                        <p class="section-subtitle">نحوه بارگذاری فایل GPX، مقایسه شاخص‌ها و تحلیل فنی مسیرها</p>
+                    </div>
+                </div>
+                <button type="button" class="workspace-trigger-btn workspace-trigger">
+                    <span>مدیریت مسیرها</span>
+                    <span class="route-count-badge badge-zero">۰</span>
+                </button>
+            </div>
+
+            <div class="guide-hero">
+                <h2>پاکوب؛ تحلیل و مقایسه مسیرهای کوهستانی</h2>
+                <p>
+                    این ابزار رایگان، فایل‌های خام GPX صعودها و پیمایش‌ها را به شاخص‌های دقیق، بصری و قابل‌مقایسه تبدیل می‌کند.
+                    فایل‌های GPX شما فقط در مرورگر پردازش می‌شوند و ارسال نمی‌شوند. سایت از آمار بازدید ناشناس (Plausible) استفاده می‌کند.
+                </p>
+            </div>
+
+            <div class="guide-install-slot"></div>
+
+            <div class="guide-grid">
+                <div class="guide-feature-card">
+                    <span class="guide-feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-profile"/></svg></span>
+                    <div class="guide-feature-text">
+                        <h4>پروفایل‌های ارتفاعی هم‌تراز</h4>
+                        <p>امکان هم‌ترازی مسیرها بر اساس نقطه شروع، نقطه قله، یا اتصال ترتیبی برای پیمایش‌های چند روزه و خط‌الرأس‌ها.</p>
+                    </div>
+                </div>
+                <div class="guide-feature-card">
+                    <span class="guide-feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-slope"/></svg></span>
+                    <div class="guide-feature-text">
+                        <h4>تحلیل توزیع شیب</h4>
+                        <p>دسته‌بندی خودکار شیب‌های مسیر رفت در دسته‌های ۶ گانه (خیلی آسان تا شیب‌های بسیار شدید و دیواره‌ای).</p>
+                    </div>
+                </div>
+                <div class="guide-feature-card">
+                    <span class="guide-feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg></span>
+                    <div class="guide-feature-text">
+                        <h4>امتیاز سختی جامع (Difficulty Score)</h4>
+                        <p>محاسبه شاخص سختی ترکیبی از ترکیب مسافت ۳ بعدی، ارتفاع‌گیری، بار شیب، ارتفاع مطلق از سطح دریا و فرود.</p>
+                    </div>
+                </div>
+                <div class="guide-feature-card">
+                    <span class="guide-feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span>
+                    <div class="guide-feature-text">
+                        <h4>زمان تخمینی نای‌اسمیت اصلاح‌شده</h4>
+                        <p>برآورد زمان لازم برای صعود با فرمول نای‌اسمیت بهبودیافته با ضریب شیب، در کنار زمان واقعی ثبت‌شده در GPX.</p>
+                    </div>
+                </div>
+                <div class="guide-feature-card">
+                    <span class="guide-feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg></span>
+                    <div class="guide-feature-text">
+                        <h4>نقشه‌های ۲بعدی و ۳بعدی ماهواره‌ای</h4>
+                        <p>نمایش مسیرها با رنگ‌بندی سرعت حرکت، خطوط توپوگرافی، زمین ناهموار سه‌بعدی و موقعیت‌یاب زنده GPS.</p>
+                    </div>
+                </div>
+                <div class="guide-feature-card">
+                    <span class="guide-feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-cloud-sun"/></svg></span>
+                    <div class="guide-feature-text">
+                        <h4>هواشناسی نقطه‌ای قله</h4>
+                        <p>پیش‌بینی ۷ روزه و ساعتی بالاترین نقطه مسیر با مدل‌های جهانی معتبر هواشناسی (ECMWF, GFS, ICON).</p>
+                    </div>
+                </div>
+                <div class="guide-feature-card guide-contact-card">
+                    <span class="guide-feature-icon"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span>
+                    <div class="guide-feature-text">
+                        <h4>ارتباط با سازنده</h4>
+                        <p>نظر، پیشنهاد یا گزارش اشکال خود را بفرستید.</p>
+                        <div class="guide-contact-links">
+                            <a href="mailto:j_rafiee@yahoo.com" dir="ltr"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>j_rafiee@yahoo.com</a>
+                            <a href="https://t.me/javadrafie" target="_blank" rel="noopener noreferrer" dir="ltr"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>@javadrafie</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="guide-accordion-group">
+                <details class="guide-accordion" open>
+                    <summary>چگونه مسیرهای جدید اضافه کنم؟</summary>
+                    <div class="guide-accordion-content">
+                        <ol>
+                            <li>دکمه <strong>«مسیرها»</strong> را در نوار بالای صفحه لمس کنید تا پنجره مدیریت مسیرها باز شود.</li>
+                            <li>می‌توانید از بخش «مسیرهای پیش‌فرض» قله‌های معروف ایران (صفه، کرکس، دماوند، سبلان، علم‌کوه و...) را انتخاب کنید.</li>
+                            <li>یا با زدن دکمه <strong>«افزودن فایل GPX»</strong>، فایل‌های ضبط‌شده توسط ساعت ورزشی، گارمین یا اپلیکیشن‌های Wikiloc و Strava را بارگذاری کنید.</li>
+                        </ol>
+                    </div>
+                </details>
+                <details class="guide-accordion">
+                    <summary>حریم خصوصی و ذخیره داده‌ها چگونه است؟</summary>
+                    <div class="guide-accordion-content">
+                        <p>
+                            تمام پردازش‌های محاسباتی فایل GPX در داخل حافظه مرورگر شما انجام می‌شود.
+                            فایل‌های انتخابی شما در پایگاه‌داده داخلی مرورگر (IndexedDB) ذخیره می‌شوند تا با بستن یا رفرش مرورگر مسیرهای شما پاک نشوند. فایل‌های GPX شما فقط در مرورگر پردازش می‌شوند و ارسال نمی‌شوند. سایت از آمار بازدید ناشناس (Plausible) استفاده می‌کند. برای هواشناسی، مختصات قله به Open-Meteo و برای نقشه، درخواست کاشی‌ها به سرورهای نقشه فرستاده می‌شود.
+                        </p>
+                    </div>
+                </details>
+                <details class="guide-accordion">
+                    <summary>چگونه از زمان صعود و امتیاز سختی استفاده کنیم؟</summary>
+                    <div class="guide-accordion-content">
+                        <p>
+                            مدل تخمینی زمان بر پایه فرمول کلاسیک نای‌اسمیت به همراه ضریب اصلاح شیب (Slope Factor) محاسبه می‌شود.
+                            برای مشاهده تمام جزئیات روابط ریاضی و جدول وزن‌دهی، بخش «راهنمای کامل فرمول‌ها و محاسبات» در پایین همین صفحه را مطالعه کنید.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="guide-accordion-group guide-accordion-group-spaced">
+                <details class="guide-accordion" id="guide-calculations">
+                    <summary>راهنمای کامل فرمول‌ها و محاسبات</summary>
+                    <div class="guide-accordion-content calc-doc" id="calc-doc-body"><p class="small">در حال بارگذاری…</p></div>
+                </details>
+            </div>
+
+        </section>
+
+        <!-- SECTION 2: تحلیل مسیر -->
+        <section id="section-analysis" class="app-section" aria-labelledby="analysis-heading">
+            <div class="section-header-row">
+                <div class="section-title-group">
+                    <span class="section-icon"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></span>
+                    <div>
+                        <h2 id="analysis-heading" class="section-title">تحلیل و مقایسه مسیرها</h2>
+                        <p class="section-subtitle">پروفایل ارتفاعی، الگوی شیب، سختی و زمان صعود</p>
+                    </div>
+                </div>
+                <button type="button" class="workspace-trigger-btn workspace-trigger">
+                    <span>مدیریت مسیرها</span>
+                    <span class="route-count-badge badge-zero">۰</span>
+                </button>
+            </div>
+
+            <div id="analysis-empty-state" class="empty-state-card" hidden>
+                <div class="empty-state-icon"><svg class="ico" aria-hidden="true"><use href="#i-mountain"/></svg></div>
+                <h3 class="empty-state-title">هنوز مسیری انتخاب نشده است</h3>
+                <p class="empty-state-desc">
+                    برای مشاهده نمودارهای مقایسه‌ای و تحلیل ارتفاع، حداقل یک یا چند مسیر پیش‌فرض را تیک بزنید یا فایل GPX خود را بارگذاری کنید.
+                </p>
+                <button type="button" class="primary-cta-btn workspace-trigger">
+                    <svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>
+                    <span>انتخاب مسیرها</span>
+                </button>
+            </div>
+
+            <div id="analysis-charts-wrapper">
+                <div id="elevation-container" class="chart-container">
+                    <div class="chart-title chart-title-row">
+                        <span>پروفایل ارتفاعی مسیرها</span>
+                        <label class="chart-option chart-title-option">
+                            <input type="checkbox" id="option-summit-center" onchange="setSummitCenter(this.checked)">
+                            <span>قله در مرکز</span>
+                        </label>
+                    </div>
+                    <div class="chart-toolbar">
+                        <div class="chart-mode-buttons">
+                            <button type="button" id="chart-mode-elevation" class="map-view-button active" onclick="setElevationChartMode('elevation')">
+                                پروفایل واقعی
+                            </button>
+                            <button type="button" id="chart-mode-gain" class="map-view-button" onclick="setElevationChartMode('gain')">
+                                هم‌ترازی با شروع
+                            </button>
+                            <button type="button" id="chart-mode-summit" class="map-view-button" onclick="setElevationChartMode('summit')">
+                                هم‌ترازی با قله
+                            </button>
+                            <button type="button" id="chart-mode-ordered" class="map-view-button" onclick="setElevationChartMode('ordered')">
+                                پروفایل ترتیبی
+                            </button>
+                        </div>
+                    </div>
+                    <div id="elevation-chart"></div>
+                </div>
+
+                <div id="slope-difficulty-grid" class="bar-charts-grid">
+                    <div id="slope-container" class="chart-container">
+                        <div class="chart-title">توزیع شیب مسیر رفت</div>
+                        <div id="slope-chart"></div>
+                    </div>
+                    <div id="difficulty-score-container" class="chart-container">
+                        <div class="chart-title">امتیاز سختی مسیر (Difficulty Score)</div>
+                        <div id="difficulty-score-chart"></div>
+                    </div>
+                </div>
+
+                <div id="bar-charts-grid" class="bar-charts-grid">
+                    <div id="estimated-ascent-time-container" class="chart-container">
+                        <div class="chart-title">زمان صعود (تخمینی نای‌اسمیت در برابر واقعی)</div>
+                        <div id="estimated-ascent-time-chart"></div>
+                    </div>
+                    <div id="route-metrics-container" class="chart-container">
+                        <div class="chart-title">مقایسه شاخص‌های ارتفاعی</div>
+                        <div id="route-metrics-comparison-chart"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: نقشه مسیرها -->
+        <section id="section-map" class="app-section" aria-labelledby="map-heading">
+            <div class="section-header-row">
+                <div class="section-title-group">
+                    <span class="section-icon"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg></span>
+                    <div>
+                        <h2 id="map-heading" class="section-title">نقشه مسیرها</h2>
+                        <p class="section-subtitle">نمایش دوبعدی و سه‌بعدی مسیرها، سرعت حرکت و موقعیت زنده</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-card-wrapper" id="map-container">
+                <div class="map-title-row">
+                    <div class="map-toolbar">
+                        <div class="map-view-buttons">
+                        <button type="button" id="map-2d-button" aria-label="نقشه دوبعدی" title="نقشه دوبعدی" class="map-view-button active" onclick="show2DMap()">
+                            <svg class="ico" aria-hidden="true"><use href="#i-map"/></svg> <span class="btn-lbl-full">نقشه دوبعدی</span><span class="btn-lbl-short">2D</span>
+                        </button>
+                        <button type="button" id="map-3d-button" aria-label="زمین سه‌بعدی" title="زمین سه‌بعدی" class="map-view-button" onclick="show3DMap()">
+                            <svg class="ico" aria-hidden="true"><use href="#i-mountain"/></svg> <span class="btn-lbl-full">زمین سه‌بعدی</span><span class="btn-lbl-short">3D</span>
+                        </button>
+                    </div>
+                        <div class="map-location-group"></div>
+                    </div>
+
+                    <div class="map-direction-options" role="radiogroup" aria-label="جهت مسیر">
+                        <label class="map-direction-option">
+                            <input type="radio" name="map-direction" value="both" checked onchange="setMapDirection(this.value)">
+                            <span>رفت و برگشت</span>
+                        </label>
+                        <label class="map-direction-option">
+                            <input type="radio" name="map-direction" value="outbound" onchange="setMapDirection(this.value)">
+                            <span>فقط رفت</span>
+                        </label>
+                        <label class="map-direction-option">
+                            <input type="radio" name="map-direction" value="return" onchange="setMapDirection(this.value)">
+                            <span>فقط برگشت</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="map"></div>
+                <div id="map-3d-container">
+                    <div id="map-3d"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ناوبری (GPS) -->
+        <section id="section-navigation" class="app-section" aria-labelledby="navigation-heading">
+            <div class="section-header-row">
+                <div class="section-title-group">
+                    <span class="section-icon"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg></span>
+                    <div>
+                        <h2 id="navigation-heading" class="section-title">ناوبری زنده</h2>
+                        <p class="section-subtitle">موقعیت GPS شما روی مسیر، انحراف از مسیر و میزان پیشروی</p>
+                    </div>
+                </div>
+            </div>
+            <div id="nav-screen-slot"></div>
+        </section>
+
+        <!-- SECTION: ویرایش مسیر (فقط دسکتاپ) -->
+        <section id="section-edit" class="app-section" aria-labelledby="edit-heading">
+            <div class="section-header-row">
+                <div class="section-title-group">
+                    <span class="section-icon"><svg class="ico" aria-hidden="true"><use href="#i-slope"/></svg></span>
+                    <div>
+                        <h2 id="edit-heading" class="section-title">ویرایش مسیر</h2>
+                        <p class="section-subtitle">برش، پاک‌سازی، نقاط راهنما و ذخیرهٔ نسخهٔ جدید؛ فایل اصلی تغییر نمی‌کند</p>
+                    </div>
+                </div>
+            </div>
+            <div id="ed-empty" class="empty-state-card">
+                <div class="empty-state-icon"><svg class="ico" aria-hidden="true"><use href="#i-mountain"/></svg></div>
+                <h3 class="empty-state-title">مسیری برای ویرایش انتخاب نشده است</h3>
+                <p class="empty-state-desc">از ستون «مدیریت مسیرها» یک مسیر پیش‌فرض را تیک بزنید یا فایل GPX/KML خود را اضافه کنید.</p>
+            </div>
+            <div id="ed-root" hidden></div>
+        </section>
+
+        <!-- SECTION 4: هواشناسی قله -->
+        <section id="section-weather" class="app-section" aria-labelledby="weather-heading">
+            <div class="section-header-row weather-header">
+                <span class="section-icon"><svg class="ico" aria-hidden="true"><use href="#i-cloud-sun"/></svg></span>
+                <h2 id="weather-heading" class="section-title">هواشناسی قله</h2>
+                <a href="https://irimo.ir/far/wd/10823-%D8%A8%D9%88%D9%84%D8%AA%D9%86-%DA%A9%D9%88%D9%87%D8%B3%D8%AA%D8%A7%D9%86.html" class="calculations-link weather-bulletin-link" target="_blank" rel="noopener noreferrer">
+                        <svg class="ico" aria-hidden="true"><use href="#i-mountain"/></svg>
+                        <span>بولتن کوهستان</span>
+                    </a>
+                <p class="section-subtitle">پیش‌بینی نقطه‌ای ۷ روزه و ساعتی در بالاترین ارتفاع هر مسیر</p>
+            </div>
+
+            <div id="weather-container" class="weather-container">
+                <div id="weather-cards"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Route Workspace Sidebar / Drawer -->
+    <aside class="sidebar" id="sidebar" aria-label="مدیریت مسیرهای انتخابی">
+        <div class="sidebar-header">
+            <h3 class="sidebar-title">
+                <svg class="ico" aria-hidden="true"><use href="#i-route"/></svg>
+                <span>مدیریت مسیرها</span>
+                <span class="route-count-badge badge-zero">۰</span>
+            </h3>
+            <button type="button" class="workspace-close-btn" aria-label="بستن پنجره">×</button>
+        </div>
+
+        <div class="sidebar-body">
+            <div class="workspace-section">
+                <div class="workspace-section-header">
+                    <span>مسیرهای فعال برای مقایسه</span>
+                    <button type="button" id="download-all-routes" class="route-download-all" hidden>⬇ دانلود همه</button>
+                    <span class="route-count-label">۰ مسیر</span>
+                </div>
+                <div class="selected-routes-container" id="selected-routes">
+                    <div id="empty-message" class="empty-message">هنوز مسیری انتخاب نشده است</div>
+                </div>
+            </div>
+
+            <div class="workspace-section">
+                <div class="workspace-section-header">
+                    <span>افزودن فایل GPX یا KML دلخواه</span>
+                </div>
+                <div class="gpx-upload-box">
+                    <input type="file" id="gpx-file-input" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" multiple aria-label="بارگذاری فایل GPX یا KML">
+                    <div class="gpx-upload-content">
+                        <span class="gpx-upload-icon"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg></span>
+                        <span class="gpx-upload-title">انتخاب فایل GPX یا KML</span>
+                        <span class="gpx-upload-hint">پشتیبانی از چندین فایل همزمان</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workspace-section">
+                <div class="workspace-section-header">
+                    <span>مسیرهای پیش‌فرض کوهستان</span>
+                </div>
+                <input type="search" id="route-search-input" class="route-search-input" placeholder="جستجوی قله..." aria-label="جستجوی قله">
+                <div id="default-routes"></div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- Mobile Bottom Navigation Bar -->
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="ناوبری اصلی موبایل">
+    <div class="bottom-nav-grid">
+        <button type="button" class="bottom-nav-item active" data-target="home" aria-current="page">
+            <span class="bottom-nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg></span>
+            <span class="bottom-nav-label">خانه</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-target="analysis">
+            <span class="bottom-nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></span>
+            <span class="bottom-nav-label">تحلیل</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-target="map">
+            <span class="bottom-nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg></span>
+            <span class="bottom-nav-label">نقشه</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-target="weather">
+            <span class="bottom-nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-cloud-sun"/></svg></span>
+            <span class="bottom-nav-label">هواشناسی</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-target="navigation">
+            <span class="bottom-nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg></span>
+            <span class="bottom-nav-label">ناوبری</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-target="guide">
+            <span class="bottom-nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>
+            <span class="bottom-nav-label">راهنما</span>
+        </button>
+    </div>
+</nav>
+
+<!-- Scripts -->
+<script defer src="js/app-state.js"></script>
+<script defer src="js/gpx-reader.js"></script>
+<script defer src="js/route-analysis.js"></script>
+<script defer src="js/charts.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/route-selection.js"></script>
+<script defer src="js/speed.js"></script>
+<script defer src="js/map-2d.js"></script>
+<script defer src="js/map-3d.js"></script>
+<script defer src="js/track-geometry.js"></script>
+<script defer src="js/user-location.js"></script>
+<script defer src="js/map-3d-weather.js"></script>
+<script defer src="js/weather.js"></script>
+<script defer src="js/pmtiles.js"></script>
+<script defer src="js/offline-region.js"></script>
+<script defer src="js/route-edit.js"></script>
+<script defer src="js/native.js"></script>
+<script defer src="js/pwa.js"></script>
+<script defer src="js/app.js"></script>
+
+</body>
+</html>

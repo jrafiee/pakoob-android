@@ -1,0 +1,306 @@
+/* =========================================================
+   Mobile & responsive rules
+   (weather / hourly table rules live in weather.css,
+    toolbar rules in toolbar.css)
+   ========================================================= */
+
+/* Desktop (> 900px) */
+@media (min-width: 901px) {
+
+    /* the sidebar is always visible: route-manager buttons are not needed */
+    .workspace-trigger-btn,
+    .workspace-trigger { display: none !important; }
+
+    .workspace-overlay { display: none !important; }
+}
+
+/* Mobile & tablet (<= 900px) */
+@media (max-width: 900px) {
+
+    .desktop-nav-tabs { display: none !important; }
+
+    .mobile-bottom-nav { display: block !important; }
+
+    .main-content {
+        margin-right: 0 !important;
+        padding: 16px 14px;
+        padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .app-topbar { padding: 10px 14px; height: 56px; }
+
+    /* route workspace becomes a bottom sheet */
+    .sidebar {
+        top: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-height: 85vh !important;
+        height: auto !important;
+        border-radius: 20px 20px 0 0 !important;
+        border-left: none !important;
+        border-top: 1px solid var(--border-color) !important;
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25) !important;
+        transform: translateY(100%) !important;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        z-index: 1050 !important;
+    }
+
+    .sidebar.open { transform: translateY(0) !important; }
+
+    /* drag handle indicator on top of the sheet */
+    .sidebar::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: 8px auto 0;
+        border-radius: 2px;
+        background: #cbd5e1;
+    }
+
+    body.dark-mode .sidebar::before { background: #475569; }
+
+    .sidebar-header { padding: 12px 16px; }
+
+    .workspace-close-btn { display: flex !important; }
+
+    body.drawer-open { overflow: hidden !important; }
+
+    /* grids & cards */
+    .bar-charts-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+
+    #elevation-chart,
+    #slope-chart,
+    #difficulty-score-chart,
+    #estimated-ascent-time-chart,
+    #route-metrics-comparison-chart { height: 380px !important; }
+
+    #map,
+    #map-3d {
+        height: calc(100vh - 200px) !important;
+        min-height: 440px !important;
+    }
+
+    .chart-container,
+    .weather-card {
+        padding: 14px 12px !important;
+        border-radius: 12px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .section-title { font-size: 18px !important; }
+
+    .map-title-row {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+}
+
+/* Small screens (375px - 430px) */
+@media (max-width: 430px) {
+
+    .main-content { padding: 12px 10px; }
+
+    .workspace-trigger-btn { padding: 6px 10px; font-size: 12px; }
+
+    #elevation-chart,
+    #slope-chart,
+    #difficulty-score-chart,
+    #estimated-ascent-time-chart,
+    #route-metrics-comparison-chart { height: 340px !important; }
+
+    #map,
+    #map-3d {
+        height: calc(100vh - 190px) !important;
+        min-height: 400px !important;
+    }
+
+    .bottom-nav-label { font-size: 10px !important; }
+
+    .bottom-nav-icon svg { width: 19px !important; height: 19px !important; }
+}
+
+/* Very narrow screens (320px - 360px) */
+@media (max-width: 360px) {
+
+    .app-topbar { padding: 8px 10px; }
+
+    .brand-latin { display: none; }
+
+    #elevation-chart,
+    #slope-chart,
+    #difficulty-score-chart,
+    #estimated-ascent-time-chart,
+    #route-metrics-comparison-chart { height: 310px !important; }
+}
+
+
+/* =========================================================
+   Mobile: map section header, route button, direction options
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    /* map subtitle: always one line (smaller font on narrow screens) */
+    #section-map .section-title-group { width: 100%; min-width: 0; }
+    #section-map .section-title-group > div { flex: 1; min-width: 0; }
+
+    #section-map .section-subtitle {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: clamp(9.5px, 2.9vw, 12px);
+    }
+
+    /* outbound / return radios are hidden on phones */
+    .map-direction-options { display: none !important; }
+
+    /* the route-count button under each section title is removed;
+       the top bar button is the one place to manage routes */
+    .section-header-row .workspace-trigger-btn { display: none !important; }
+
+    body .app-topbar .workspace-trigger-btn {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #06261f;
+        font-weight: 700;
+    }
+
+    body .app-topbar .workspace-trigger-btn:hover { background: #5ff0cb; border-color: #5ff0cb; }
+
+    body .app-topbar .route-count-badge,
+    body .app-topbar .route-count-badge.badge-zero {
+        background: #06261f;
+        color: var(--teal);
+    }
+
+    /* gentle pulse while no route is selected */
+    body .app-topbar .workspace-trigger-btn:has(.badge-zero) {
+        animation: route-btn-pulse 2.2s ease-in-out infinite;
+    }
+}
+
+@keyframes route-btn-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(47, 217, 174, .55); }
+    50%      { box-shadow: 0 0 0 7px rgba(47, 217, 174, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .app-topbar .workspace-trigger-btn:has(.badge-zero) { animation: none; }
+}
+
+
+/* bottom bar: 5 items on phones, so the icon pill can be wider */
+@media (max-width: 430px) {
+    .bottom-nav-icon { width: 52px !important; }
+}
+
+
+/* =========================================================
+   Phone: the navigation tab is a full-screen page; only the
+   bottom menu stays (top bar and section header are hidden)
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    body[data-section="navigation"] { overflow: hidden; }
+
+    body[data-section="navigation"] .app-topbar { display: none; }
+    body[data-section="navigation"] .app-layout { min-height: 0; }
+    body[data-section="navigation"] .main-content { padding: 0 !important; }
+
+    #section-navigation { animation: none; }
+    #section-navigation .section-header-row { display: none; }
+
+    #section-navigation .nav-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 60px;                 /* height of the bottom menu */
+        z-index: 1020;               /* below the bottom menu (1030) and the route sheet */
+        padding-top: env(safe-area-inset-top, 0px);
+        border: 0;
+        border-radius: 0;
+    }
+
+    #section-navigation .nav-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+
+/* =========================================================
+   Phone: the guide tab is removed from the bottom bar
+   (the guide is still reachable from the home page button)
+   ========================================================= */
+
+@media (max-width: 900px) {
+    .bottom-nav-item[data-target="guide"] { display: none; }
+    .bottom-nav-grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+
+/* =========================================================
+   Phone header (<= 480px): nothing may sit on top of the logo.
+   The install button is not in the header on phones
+   (it appears in the guide page).
+   ========================================================= */
+
+@media (max-width: 480px) {
+    .app-topbar { gap: 8px; }
+    .brand-zone { flex: 1 1 auto; min-width: 0; gap: 8px; }
+    .brand-mark { flex: 0 0 auto; }
+    .brand-text { min-width: 0; }
+    .topbar-actions { flex: 0 0 auto; gap: 6px; }
+    .header-install-slot { display: none !important; }
+}
+
+@media (max-width: 340px) {
+    .app-topbar .route-btn-text { display: none; }
+}
+
+
+/* =========================================================
+   Touch targets: at least 44 x 44 px on phones / touch screens
+   ========================================================= */
+
+@media (max-width: 900px), (pointer: coarse) {
+    .app-topbar { padding-top: 6px; padding-bottom: 6px; }
+
+    .icon-btn,
+    .workspace-close-btn { width: 44px; height: 44px; }
+
+    .workspace-trigger-btn { min-height: 44px; }
+
+    .selected-route { gap: 4px; padding: 4px 6px; }
+
+    .selected-route .route-action,
+    .remove-route { width: 44px; height: 44px; }
+
+    .route-download-all { min-width: 44px; min-height: 44px; padding: 0 12px; }
+
+    #default-routes label { min-height: 44px; }
+    #default-routes input { width: 20px; height: 20px; }
+
+    .route-search-input { min-height: 44px; }
+
+    .map-view-buttons .map-view-button,
+    .map-location-group .map-view-button,
+    .chart-mode-buttons .map-view-button,
+    .chart-mode-buttons .chart-option { min-height: 44px; }
+
+    .nav-btn,
+    .nav-dir-opt { min-height: 44px; }
+
+    .weather-route-filter-btn,
+    .hourly-jump-btn,
+    .weather-hourly-button { min-height: 44px; }
+}

@@ -1,0 +1,12 @@
+{
+  "appId": "com.pakoob.app",
+  "appName": "پاکوب",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "app.YOUR-DOMAIN.com"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

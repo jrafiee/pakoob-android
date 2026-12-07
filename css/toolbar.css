@@ -1,0 +1,808 @@
+/* =========================================================
+   Toolbars (chart modes / map view / navigation button)
+   + full-screen navigation view (colour theme included)
+
+   - all buttons share one size
+   - each group has its own accent colour
+       chart modes  -> green
+       map 2D / 3D  -> blue
+       navigation   -> orange
+   - load AFTER style.css
+   ========================================================= */
+
+:root {
+    --tb-chart: #0b7a66;
+    --tb-map: #2b5c88;
+    --tb-location: #b45309;
+    --tb-offline: #6b4fa3;
+    --tb-weather: #0e7490;
+}
+
+
+/* =========================================================
+   Chart toolbar
+   ========================================================= */
+
+.chart-toolbar { padding: 4px 10px 12px; }
+
+.chart-mode-buttons {
+    --grp: var(--tb-chart);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+}
+
+.map-view-buttons { --grp: var(--tb-map); }
+.map-location-group { --grp: var(--tb-location); }
+
+/* shared button look */
+.chart-mode-buttons .map-view-button,
+.chart-mode-buttons .chart-option,
+.map-view-buttons .map-view-button,
+.map-location-group .map-view-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 6px 14px;
+    border: 1px solid color-mix(in srgb, var(--grp) 45%, #ccc);
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.chart-mode-buttons .chart-option input { accent-color: var(--grp); }
+
+.chart-mode-buttons .map-view-button:hover,
+.chart-mode-buttons .chart-option:hover,
+.map-view-buttons .map-view-button:hover,
+.map-location-group .map-view-button:hover { background: color-mix(in srgb, var(--grp) 14%, #fff); }
+
+.chart-mode-buttons .map-view-button.active,
+.map-view-buttons .map-view-button.active,
+.map-location-group .map-view-button.active {
+    background: var(--grp);
+    border-color: var(--grp);
+    color: #fff;
+}
+
+body.dark-mode .chart-mode-buttons .map-view-button,
+body.dark-mode .chart-mode-buttons .chart-option,
+body.dark-mode .map-view-buttons .map-view-button,
+body.dark-mode .map-location-group .map-view-button {
+    background: #2b2e30;
+    border-color: color-mix(in srgb, var(--grp) 55%, #484b4d);
+    color: #eee;
+}
+
+body.dark-mode .chart-mode-buttons .map-view-button:hover,
+body.dark-mode .chart-mode-buttons .chart-option:hover,
+body.dark-mode .map-view-buttons .map-view-button:hover,
+body.dark-mode .map-location-group .map-view-button:hover { background: color-mix(in srgb, var(--grp) 25%, #2b2e30); }
+
+body.dark-mode .chart-mode-buttons .map-view-button.active,
+body.dark-mode .map-view-buttons .map-view-button.active,
+body.dark-mode .map-location-group .map-view-button.active {
+    background: var(--grp);
+    border-color: var(--grp);
+    color: #fff;
+}
+
+
+/* title row of the elevation chart: title on the right, small checkbox on the left */
+.chart-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.chart-title-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.chart-title-option input { margin: 0; accent-color: var(--tb-chart); cursor: pointer; }
+.chart-title-option.disabled { opacity: .45; cursor: not-allowed; }
+
+
+/* =========================================================
+   Map toolbar: the map buttons share one grid
+   (the two groups are "transparent"; they differ by colour)
+   ========================================================= */
+
+.map-toolbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 170px));
+    justify-content: start;
+    gap: 8px;
+    padding: 6px 10px 12px;
+}
+
+.map-view-buttons,
+.map-location-group { display: contents; }
+
+.map-view-buttons .map-view-button,
+.map-location-group .map-view-button {
+    width: 100%;
+    min-height: 42px;
+    padding: 6px 8px;
+    white-space: normal;
+    background: color-mix(in srgb, var(--grp) 10%, #fff);
+    border-color: color-mix(in srgb, var(--grp) 70%, #fff);
+}
+
+body.dark-mode .map-view-buttons .map-view-button,
+body.dark-mode .map-location-group .map-view-button {
+    background: color-mix(in srgb, var(--grp) 18%, #2b2e30);
+    border-color: color-mix(in srgb, var(--grp) 70%, #2b2e30);
+}
+
+.user-location-status { font-size: 12px; line-height: 1.6; color: #666; }
+.user-location-status:empty { display: none; }
+.map-toolbar .user-location-status { grid-column: 1 / -1; }
+body.dark-mode .user-location-status { color: #aaa; }
+
+/* GPS dot on the navigation map */
+.user-location-dot {
+    width: 16px;
+    height: 16px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #1a73e8;
+    box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.55), 0 1px 4px rgba(0, 0, 0, 0.45);
+    animation: user-location-pulse 2s infinite;
+}
+
+@keyframes user-location-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.55), 0 1px 4px rgba(0, 0, 0, .45); }
+    70%  { box-shadow: 0 0 0 14px rgba(26, 115, 232, 0), 0 1px 4px rgba(0, 0, 0, .45); }
+    100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0), 0 1px 4px rgba(0, 0, 0, .45); }
+}
+
+/* mobile: chart buttons in 2 columns, map buttons (2D / 3D / navigation) in one row */
+@media (max-width: 900px) {
+
+    .chart-toolbar { gap: 0; padding: 4px 6px 10px; }
+
+    .chart-mode-buttons { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+
+    .chart-mode-buttons .map-view-button,
+    .chart-mode-buttons .chart-option {
+        width: 100%;
+        min-height: 42px;
+        padding: 6px 8px;
+        font-size: 12px;
+        white-space: normal;
+    }
+
+    /* the "summit at center" checkbox takes a full row */
+    .chart-mode-buttons .chart-option { grid-column: 1 / -1; }
+
+    /* 2D / 3D / navigation / offline download: one row */
+    .map-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 4px 6px 10px; }
+
+    .map-view-buttons .map-view-button,
+    .map-location-group .map-view-button {
+        min-height: 36px;
+        padding: 4px 3px;
+        border-radius: 7px;
+        font-size: 11.5px;
+        line-height: 1.3;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .chart-mode-buttons .map-view-button { font-size: 11px; padding: 6px 4px; }
+
+    .map-view-buttons .map-view-button,
+    .map-location-group .map-view-button { font-size: 10.5px; padding: 4px 2px; }
+}
+
+
+/* =========================================================
+   Navigation screen (full screen, dark navy / green / cyan)
+
+   - sun button: light theme (.nav-light)
+   - A- / A+ : text scale 0.8 .. 1.6 (--nav-scale)
+   - the info panel (.user-location-panel / .ulp-*) only exists
+     inside this screen
+   ========================================================= */
+
+.nav-screen {
+    --s: var(--nav-scale, 1);
+    --nv-bg: #0a1020;
+    --nv-fg: #e9eef7;
+    --nv-muted: #8fa0bd;
+    --nv-card: #0e1628;
+    --nv-card2: #121c33;
+    --nv-line: #1c2a44;
+    --nv-track: #172036;
+    --nv-btn-line: #26365a;
+    --nv-warn: #f5b041;
+    --nv-accent: #36d9ff;
+    --nv-green: #19d38a;
+    --nv-bar: linear-gradient(90deg, #0fc4a3 0%, #a6e22e 100%);
+    --nv-num: min(calc(50px * var(--s)), 20vw);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--nv-line);
+    border-radius: 18px;
+    background: var(--nv-bg);
+    color: var(--nv-fg);
+    font-weight: 600;
+}
+
+.nav-screen.nav-light {
+    --nv-bg: #eef3fa;
+    --nv-fg: #0d1b2e;
+    --nv-muted: #51627d;
+    --nv-card: #ffffff;
+    --nv-card2: #f3f7fc;
+    --nv-line: #cdd8e8;
+    --nv-track: #dbe4f1;
+    --nv-btn-line: #b9c7dc;
+    --nv-warn: #b45f06;
+    --nv-accent: #0a7fb3;
+    --nv-green: #0a8a58;
+}
+
+.nav-screen[hidden],
+.pocket-screen[hidden] { display: none !important; }
+
+/* ---------- top bar ---------- */
+
+.nav-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    background: var(--nv-card);
+    border-bottom: 1px solid var(--nv-line);
+}
+
+.nav-title { font-size: 17px; font-weight: 700; color: var(--nv-fg); }
+
+.nav-actions,
+.nav-tools { display: flex; gap: 5px; }
+
+.nav-btn {
+    min-height: 32px;
+    padding: 2px 10px;
+    border: 1px solid var(--nv-btn-line);
+    border-radius: 12px;
+    background: var(--nv-card2);
+    color: var(--nv-fg);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.nav-pocket-btn { border-color: #7c5cd6; color: #c4b0ff; }
+.nav-light .nav-pocket-btn { color: #5b3fb8; }
+
+.nav-start { border-color: #14925f; color: #1fd18d; }
+.nav-light .nav-start { color: #0a7a4d; }
+.nav-start.active { border-color: #c0495a; color: #ff9aa8; }
+.nav-light .nav-start.active { background: #fff0f2; color: #b3202f; }
+
+.nav-sun.active { background: #f5b041; border-color: #f5b041; color: #1a1200; }
+
+/* ---------- status card ---------- */
+
+.nav-status {
+    flex-shrink: 0;
+    max-height: 38vh;
+    margin: 10px 12px 0;
+    padding: calc(12px * var(--s)) 14px;
+    overflow-y: auto;
+    border: 1px solid var(--nv-line);
+    border-radius: 22px;
+    background: var(--nv-card);
+    color: var(--nv-fg);
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.nav-status-main { font-size: calc(30px * var(--s)); font-weight: 800; line-height: 1.35; }
+.nav-status-sub { margin-top: 4px; font-size: calc(18px * var(--s)); font-weight: 500; color: var(--nv-muted); }
+
+.nav-status-row { display: flex; align-items: center; justify-content: center; gap: calc(14px * var(--s)); }
+.nav-status-arrow { font-size: calc(84px * var(--s)); font-weight: 900; line-height: 1; }
+
+.nav-status.nav-ok {
+    background: linear-gradient(135deg, #0c3d31 0%, #0a2433 100%);
+    border-color: #14925f;
+    color: #1fd18d;
+}
+
+.nav-status.nav-ok .nav-status-sub { color: #b3c2d6; }
+
+.nav-light .nav-status.nav-ok {
+    background: linear-gradient(135deg, #e3f8ee 0%, #e6f2fb 100%);
+    border-color: #2fa876;
+    color: #0a7a4d;
+}
+
+.nav-light .nav-status.nav-ok .nav-status-sub { color: #3b5068; }
+
+.nav-status.nav-off {
+    background: #3a2406;
+    border-color: #f59e0b;
+    color: #ffc25a;
+    animation: nav-blink 1s steps(1, end) infinite;
+}
+
+.nav-status.nav-off .nav-status-sub { color: #ffd9a0; }
+
+.nav-light .nav-status.nav-off { border-color: #e08600; animation-name: nav-blink-light; }
+
+@keyframes nav-blink {
+    0%   { background: #3a2406; color: #ffc25a; }
+    50%  { background: #0e1628; color: #f59e0b; }
+}
+
+@keyframes nav-blink-light {
+    0%   { background: #fff1d6; color: #9a4f00; }
+    50%  { background: #ffffff; color: #e08600; }
+}
+
+.nav-status.nav-wait { color: var(--nv-fg); }
+
+/* direction badge (outbound / return) */
+
+.nav-dir-badge {
+    display: inline-block;
+    margin-bottom: calc(8px * var(--s));
+    padding: calc(4px * var(--s)) calc(16px * var(--s));
+    border: 1px solid #26365a;
+    border-radius: 999px;
+    background: #121c33;
+    color: #e9eef7;
+    font-size: calc(22px * var(--s));
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.nav-dir-badge.nav-dir-out  { background: #0b3f66; border-color: #1b78b5; }
+.nav-dir-badge.nav-dir-back { background: #3d2368; border-color: #7c5cd6; }
+.nav-dir-badge.nav-dir-unk  { background: #1a2438; color: var(--nv-muted); font-size: calc(16px * var(--s)); }
+
+.nav-dir-badge[hidden],
+.nav-status-arrow[hidden] { display: none !important; }
+
+/* ---------- manual direction selector ---------- */
+
+.nav-dir-bar { flex-shrink: 0; display: flex; align-items: center; gap: 6px; margin: 8px 12px 0; }
+.nav-dir-bar-label { font-size: calc(15px * var(--s)); font-weight: 800; color: var(--nv-muted); }
+
+.nav-dir-opt {
+    flex: 1;
+    min-height: 34px;
+    padding: 2px 8px;
+    border: 1px solid var(--nv-btn-line);
+    border-radius: 12px;
+    background: var(--nv-card2);
+    color: var(--nv-fg);
+    font-family: inherit;
+    font-size: calc(15px * var(--s));
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nav-dir-opt.active { background: #26365a; border-color: var(--nv-accent); color: #fff; }
+.nav-dir-opt[data-mode="out"].active  { background: #0b3f66; border-color: #1b78b5; }
+.nav-dir-opt[data-mode="back"].active { background: #3d2368; border-color: #7c5cd6; }
+
+/* ---------- body ---------- */
+
+.nav-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+}
+
+.nav-info,
+.nav-map-col { display: flex; flex-direction: column; gap: 12px; }
+
+.nav-map {
+    width: 100%;
+    height: 46vh;
+    min-height: 260px;
+    overflow: hidden;
+    border: 1px solid var(--nv-line);
+    border-radius: 22px;
+}
+
+/* ---------- info panel ---------- */
+
+.user-location-panel {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--nv-line);
+    border-radius: 22px;
+    background: var(--nv-card);
+    color: var(--nv-fg);
+}
+
+.user-location-panel [hidden],
+.user-location-panel[hidden] { display: none !important; }
+
+.ulp-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--nv-line);
+    font-size: 13px;
+}
+
+.ulp-title { font-size: calc(16px * var(--s)); font-weight: 800; color: var(--nv-green); }
+.ulp-route { font-size: calc(22px * var(--s)); font-weight: 800; color: var(--nv-fg); }
+
+.ulp-meta {
+    margin-inline-start: auto;
+    font-size: calc(15px * var(--s));
+    font-weight: 700;
+    color: var(--nv-muted);
+}
+
+.ulp-meta.warn { color: var(--nv-warn); }
+
+.ulp-track {
+    max-width: 100%;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid var(--nv-btn-line);
+    border-radius: 12px;
+    background: var(--nv-card2);
+    color: var(--nv-fg);
+    font-family: inherit;
+    font-size: calc(17px * var(--s));
+    font-weight: 700;
+}
+
+.ulp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+.ulp-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--nv-line);
+    border-radius: 20px;
+    background: var(--nv-card);
+}
+
+.ulp-label { font-size: calc(20px * var(--s)); font-weight: 500; color: var(--nv-muted); }
+
+.ulp-value,
+.ulp-prog-foot b {
+    display: block;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: var(--nv-num);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--nv-fg);
+    text-align: center;
+}
+
+#ulp-altitude { color: var(--nv-accent); }
+
+.ulp-prog-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+.ulp-prog-pct {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: var(--nv-num);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--nv-green);
+}
+
+/* progress bars: thin, rounded, right-to-left, gradient */
+.ulp-bar {
+    direction: rtl;
+    height: calc(12px * var(--s));
+    overflow: hidden;
+    border: 1px solid var(--nv-line);
+    border-radius: 999px;
+    background: var(--nv-track);
+}
+
+.ulp-bar-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--nv-bar);
+    transition: width 0.4s ease;
+}
+
+.ulp-prog-foot { display: flex; flex-direction: column; gap: 8px; }
+.ulp-prog-foot span { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.ulp-prog-foot small { font-size: calc(18px * var(--s)); font-weight: 500; color: var(--nv-muted); }
+
+.ulp-note { margin-top: 8px; font-size: calc(18px * var(--s)); font-weight: 600; color: var(--nv-warn); }
+
+/* ---------- deviation sensitivity ---------- */
+
+.nav-sens {
+    padding: 12px;
+    border: 1px solid var(--nv-line);
+    border-radius: 22px;
+    background: var(--nv-card);
+}
+
+.nav-sens-title { margin-bottom: 10px; font-size: calc(18px * var(--s)); font-weight: 600; color: var(--nv-muted); }
+.nav-sens-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.nav-sens-btn {
+    flex: 1 1 90px;
+    min-height: 60px;
+    border: 1px solid var(--nv-btn-line);
+    border-radius: 14px;
+    background: var(--nv-card2);
+    color: var(--nv-fg);
+    font-family: inherit;
+    font-size: calc(22px * var(--s));
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nav-sens-btn.active { background: #0c3d31; border-color: #14925f; color: #1fd18d; }
+.nav-light .nav-sens-btn.active { background: #e3f8ee; color: #0a7a4d; }
+
+/* ---------- pocket mode: pure black (OLED friendly) ---------- */
+
+.pocket-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 24px;
+    background: #000;
+}
+
+.pocket-hint { color: #222; font-size: 13px; text-align: center; }
+
+/* mobile: the A- / A+ / sun buttons take their own row */
+@media (max-width: 900px) {
+    .nav-tools { order: 3; flex: 1 1 100%; }
+    .nav-tools .nav-btn { flex: 1; }
+    .ulp-track { flex: 1 1 100%; }
+}
+
+/* desktop: info column + large map, no pocket mode */
+@media (min-width: 901px) {
+
+    .nav-pocket-btn,
+    .pocket-screen { display: none !important; }
+
+    .nav-body {
+        display: grid;
+        grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px;
+        align-items: start;
+    }
+
+    .nav-map { height: max(460px, calc(100vh - 340px)); }
+}
+
+
+/* =========================================================
+   Map toolbar: offline button, short labels, weather bar
+   ========================================================= */
+
+.map-location-group .map-view-button.map-offline-btn { --grp: var(--tb-offline); }
+
+.btn-lbl-short { display: none; }
+
+
+@media (max-width: 900px) {
+    .btn-lbl-full { display: none; }
+    .btn-lbl-short { display: inline; font-weight: 700; direction: ltr; }
+    .map-offline-btn .offline-badge { display: none; }
+}/* =========================================================
+   Host of the weather-layer panel (under the map toolbar)
+   ========================================================= */
+
+.map-extras { padding: 0 12px 12px; border-bottom: 1px solid var(--border-color); }
+.map-extras [hidden] { display: none !important; }
+.map-extras-panels > .wx3d-panel { margin: 0; }
+
+/* no visible panel -> no empty strip */
+.map-extras:not(:has(.map-extras-panels > :not([hidden]))) { display: none; }
+
+/* =========================================================
+   Map toolbar: 2D / 3D / offline / weather layer = ONE row
+   ========================================================= */
+
+.map-location-group .map-view-button.map-offline-btn { --grp: var(--tb-offline); order: 1; }
+.map-location-group .map-view-button.map-weather-btn { --grp: var(--tb-weather); order: 2; }
+.map-location-group .map-view-button[hidden] { display: none; }
+
+.btn-lbl-short { display: none; }
+
+@media (max-width: 900px) {
+    .map-extras { padding: 0 8px 10px; }
+    .map-toolbar { width: 100%; }
+    .btn-lbl-full { display: none; }
+    .btn-lbl-short { display: inline; font-weight: 700; direction: ltr; }
+    .map-offline-btn .offline-badge { display: none; }
+}
+
+
+/* =========================================================
+   Navigation: touch + pocket mode details
+   ========================================================= */
+
+/* the nav map never traps the page scroll (two fingers move / zoom it) */
+.nav-map.two-finger-map,
+.nav-map.two-finger-map * { touch-action: pan-x pan-y !important; }
+
+/* a double tap must reach the pocket screen as two clicks (no zoom) */
+.pocket-screen { touch-action: manipulation; }
+
+/* the route sheet button exists only on phones (desktop has the sidebar) */
+@media (min-width: 901px) {
+    .nav-routes-btn { display: none; }
+}
+
+/* tablets in landscape (touch, wide): pocket mode stays available */
+@media (min-width: 901px) and (pointer: coarse) {
+    .nav-actions .nav-pocket-btn { display: inline-block !important; }
+    .pocket-screen:not([hidden]) { display: flex !important; }
+}
+
+
+/* =========================================================
+   Navigation: emergency SMS (location) button, number card, toast
+   ========================================================= */
+
+.nav-sms-btn { border-color: #c0495a; color: #ff9aa8; }
+.nav-light .nav-sms-btn { color: #b3202f; }
+
+.nav-sms {
+    padding: 12px;
+    border: 1px solid var(--nv-line);
+    border-radius: 22px;
+    background: var(--nv-card);
+}
+
+.nav-sms-title { margin-bottom: 10px; font-size: calc(18px * var(--s)); font-weight: 600; color: var(--nv-muted); }
+.nav-sms-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.nav-sms-input {
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid var(--nv-btn-line);
+    border-radius: 12px;
+    background: var(--nv-card2);
+    color: var(--nv-fg);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: calc(18px * var(--s));
+    font-weight: 700;
+}
+
+.nav-sms-row .nav-btn { min-height: 44px; }
+
+.nav-sms-info { margin-top: 8px; font-size: calc(16px * var(--s)); font-weight: 600; color: var(--nv-muted); }
+.nav-sms-info.warn { color: var(--nv-warn); }
+
+.nav-toast {
+    position: absolute;
+    inset-inline: 12px;
+    bottom: 14px;
+    z-index: 30;
+    padding: 12px 16px;
+    border: 1px solid var(--nv-btn-line);
+    border-radius: 14px;
+    background: var(--nv-card2);
+    color: var(--nv-fg);
+    font-size: calc(17px * var(--s));
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.nav-toast[hidden] { display: none; }
+.nav-toast.warn { background: #3a2406; border-color: #f59e0b; color: #ffc25a; }
+.nav-toast.ok { background: #0c3d31; border-color: #14925f; color: #1fd18d; }
+.nav-light .nav-toast.warn { background: #fff1d6; color: #9a4f00; }
+.nav-light .nav-toast.ok { background: #e3f8ee; color: #0a7a4d; }
+
+
+/* =========================================================
+   Emergency contacts list + phone-book button
+   ========================================================= */
+
+.nav-sms-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.nav-sms-list:empty { display: none; }
+
+.nav-sms-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--nv-btn-line);
+    border-radius: 12px;
+    background: var(--nv-card2);
+}
+
+.nav-sms-item-text { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-width: 0; }
+.nav-sms-item-name { font-size: calc(18px * var(--s)); font-weight: 700; color: var(--nv-fg); }
+.nav-sms-item-number { font-family: Consolas, "Courier New", monospace; font-size: calc(17px * var(--s)); font-weight: 700; color: var(--nv-accent); }
+
+.nav-sms-remove {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--nv-muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nav-sms-remove:hover { background: rgba(229, 57, 53, 0.18); color: #ff6b6b; }
+
+.nav-sms-name { flex: 1 1 110px; font-family: inherit; }
+.nav-sms-pick { width: 100%; margin-top: 8px; min-height: 44px; }
+
+/* weather layer toggle on the 3D map = checkbox button */
+.map-location-group .map-view-button.map-check-btn { cursor: pointer; user-select: none; }
+.map-check-btn input { width: 18px; height: 18px; margin: 0; accent-color: #fff; cursor: pointer; }
+.map-check-btn:not(.active) input { accent-color: var(--grp); }
+
+/* =========================================================
+   Navigation map: grid / flex children may shrink, so the map always
+   takes the full width of its column (Leaflet is re-measured in JS)
+   ========================================================= */
+
+.nav-screen,
+.nav-info,
+.nav-map-col,
+.nav-map { min-width: 0; }
+
+.nav-map-col { width: 100%; }
